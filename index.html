@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worship Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9z" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 12l2.5 2.5L16 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">Worship Team</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Home</a>
+      <a href="library.html" class="nav-link">Song Library</a>
+      <a href="lists.html" class="nav-link" id="nav-lists">Lists</a>
+    </div>
+    <div class="nav-actions" id="nav-actions">
+      <button class="btn-theme" onclick="toggleTheme()" title="Toggle theme">
+        <span class="theme-icon">☀</span>
+      </button>
+      <button class="btn-lang" onclick="toggleLang()">
+        <span id="lang-label">ES</span>
+      </button>
+      <a href="login.html" class="btn btn-outline">Sign In</a>
+      <a href="login.html" class="btn btn-primary">Join Team</a>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()" id="hamburger">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html" class="mobile-link active" data-en="Home" data-es="Inicio">Home</a>
+    <a href="library.html" class="mobile-link" data-en="Song Library" data-es="Biblioteca">Song Library</a>
+    <a href="lists.html" class="mobile-link" data-en="Lists" data-es="Listas">Lists</a>
+    <a href="login.html" class="btn btn-primary" style="margin-top:8px;text-align:center" data-en="Sign In" data-es="Iniciar sesión">Sign In</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-shape"></div>
+  <div class="hero-bg-dots"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge" data-en="Worship Team Portal" data-es="Portal del Equipo de Adoración">Worship Team Portal</div>
+      <h1 class="hero-title">
+        <span data-en="Every song," data-es="Cada canción,">Every song,</span><br>
+        <em data-en="every set list" data-es="cada lista de alabanza">every set list</em><br>
+        <span data-en="in one place." data-es="en un solo lugar.">in one place.</span>
+      </h1>
+      <p class="hero-sub" data-en="Your worship team's song library, chord sheets, and set lists — organized, searchable, and always ready." data-es="La biblioteca de canciones, hojas de acordes y listas de tu equipo — organizadas, con búsqueda, y siempre listas.">
+        Your worship team's song library, chord sheets, and set lists — organized, searchable, and always ready.
+      </p>
+      <div class="hero-cta">
+        <a href="library.html" class="btn btn-primary btn-lg" data-en="Browse Songs" data-es="Ver Canciones">Browse Songs</a>
+        <a href="login.html" class="btn btn-outline btn-lg" data-en="Team Login →" data-es="Acceso del Equipo →">Team Login →</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="floating-card fc1">
+        <div class="fc-top">
+          <div class="fc-dot" style="background:var(--blue)"></div>
+          <span class="fc-list-tag blue-tag">Sunday AM</span>
+        </div>
+        <div class="fc-title">Goodness of God</div>
+        <div class="fc-artist">Bethel Music</div>
+        <div class="fc-meta"><span class="style-chip">Contemporary</span></div>
+      </div>
+      <div class="floating-card fc2">
+        <div class="fc-top">
+          <div class="fc-dot" style="background:var(--green)"></div>
+          <span class="fc-list-tag green-tag">Youth Night</span>
+        </div>
+        <div class="fc-title">Quiero Conocerte</div>
+        <div class="fc-artist">Marco Barrientos</div>
+        <div class="fc-meta"><span class="style-chip">Cumbia</span></div>
+      </div>
+      <div class="floating-card fc3">
+        <div class="fc-top">
+          <div class="fc-dot" style="background:#e07b3a"></div>
+          <span class="fc-list-tag orange-tag">Retreat</span>
+        </div>
+        <div class="fc-title">Way Maker</div>
+        <div class="fc-artist">Sinach</div>
+        <div class="fc-meta"><span class="style-chip">Gospel</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num">124</div>
+        <div class="stat-label" data-en="Songs in Library" data-es="Canciones en Biblioteca">Songs in Library</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-card">
+        <div class="stat-num">38</div>
+        <div class="stat-label" data-en="Set Lists Created" data-es="Listas Creadas">Set Lists Created</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-card">
+        <div class="stat-num">12</div>
+        <div class="stat-label" data-en="Team Members" data-es="Miembros del Equipo">Team Members</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-card">
+        <div class="stat-num">6</div>
+        <div class="stat-label" data-en="Music Styles" data-es="Estilos Musicales">Music Styles</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="container">
+    <div class="section-header center">
+      <div class="section-eyebrow" data-en="What's included" data-es="Qué incluye">What's included</div>
+      <h2 class="section-title" data-en="Everything your team needs" data-es="Todo lo que tu equipo necesita">Everything your team needs</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon blue-icon">♪</div>
+        <h3 data-en="Song Library" data-es="Biblioteca de Canciones">Song Library</h3>
+        <p data-en="Browse all songs with filters by style, key, artist, and the lists they appear in. Public access — no login required." data-es="Explora canciones con filtros por estilo, tonalidad, artista y listas. Acceso público — sin login.">Browse all songs with filters by style, key, artist, and the lists they appear in. Public access — no login required.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon green-icon">⚡</div>
+        <h3 data-en="Chord Sheet Editor" data-es="Editor de Acordes">Chord Sheet Editor</h3>
+        <p data-en="View and edit full chord sheets with lyrics. Export to PDF or print. Transpose keys in one click." data-es="Ve y edita hojas de acordes con letra. Exporta a PDF o imprime. Transpón la tonalidad con un clic.">View and edit full chord sheets with lyrics. Export to PDF or print. Transpose keys in one click.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon blue-icon">📋</div>
+        <h3 data-en="Set Lists" data-es="Listas de Adoración">Set Lists</h3>
+        <p data-en="Create and manage set lists with event type, date, notes, and song order. Members-only access." data-es="Crea y administra listas con tipo de evento, fecha, notas y orden de canciones. Acceso solo para miembros.">Create and manage set lists with event type, date, notes, and song order. Members-only access.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon green-icon">👥</div>
+        <h3 data-en="Singer Profiles" data-es="Perfiles de Cantantes">Singer Profiles</h3>
+        <p data-en="Track which singers and leads are associated with each song and set list." data-es="Registra qué cantantes y líderes están asociados con cada canción y lista.">Track which singers and leads are associated with each song and set list.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECENT SONGS -->
+<section class="recent-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow" data-en="Public Library" data-es="Biblioteca Pública">Public Library</div>
+        <h2 class="section-title" data-en="Recently Added Songs" data-es="Canciones Añadidas Recientemente">Recently Added Songs</h2>
+      </div>
+      <a href="library.html" class="link-arrow" data-en="View all →" data-es="Ver todas →">View all →</a>
+    </div>
+    <div class="song-grid" id="home-songs"></div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-card">
+      <div class="cta-text">
+        <h2 data-en="Ready to join your team?" data-es="¿Listo para unirte a tu equipo?">Ready to join your team?</h2>
+        <p data-en="Sign in with your authorized church email to add songs, manage set lists, and edit chord sheets." data-es="Inicia sesión con tu correo autorizado para agregar canciones, manejar listas y editar acordes.">Sign in with your authorized church email to add songs, manage set lists, and edit chord sheets.</p>
+      </div>
+      <a href="login.html" class="btn btn-white btn-lg" data-en="Sign In to Your Team" data-es="Iniciar Sesión">Sign In to Your Team</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="logo">
+        <div class="logo-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12l2.5 2.5L16 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="logo-text">Worship Team</span>
+      </div>
+      <div class="footer-links">
+        <a href="library.html" data-en="Song Library" data-es="Biblioteca">Song Library</a>
+        <a href="lists.html" data-en="Lists" data-es="Listas">Lists</a>
+        <a href="login.html" data-en="Sign In" data-es="Iniciar sesión">Sign In</a>
+      </div>
+      <div class="footer-copy">© 2026 Worship Team</div>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  // Render recent songs on home
+  document.addEventListener('DOMContentLoaded', () => {
+    const grid = document.getElementById('home-songs');
+    const recent = SONGS.slice(0, 4);
+    recent.forEach(s => {
+      grid.innerHTML += renderSongCard(s, true);
+    });
+  });
+</script>
+</body>
+</html>

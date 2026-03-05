@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Worship Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+/* ADMIN LAYOUT */
+.admin-wrap { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 64px); }
+.admin-nav { border-right:1px solid var(--border); padding:20px 12px; background:var(--surface); position:sticky; top:64px; height:calc(100vh - 64px); overflow-y:auto; }
+.admin-nav-title { font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--text-dim); padding:12px 10px 6px; }
+.admin-nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; cursor:pointer; font-size:13.5px; color:var(--text-muted); font-weight:500; transition:all .15s; text-decoration:none; }
+.admin-nav-item:hover { background:var(--surface2); color:var(--text); }
+.admin-nav-item.active { background:var(--blue-light); color:var(--blue); }
+.admin-nav-item .icon { font-size:15px; width:20px; text-align:center; }
+.admin-main { padding:32px 40px; overflow-y:auto; }
+.admin-section { display:none; }
+.admin-section.active { display:block; }
+
+/* STAT CARDS */
+.admin-stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; margin-bottom:32px; }
+.astat { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; }
+.astat-num { font-family:'Playfair Display',serif; font-size:36px; font-weight:700; line-height:1; margin-bottom:6px; }
+.astat-label { font-size:12.5px; color:var(--text-muted); font-weight:500; }
+.astat.blue .astat-num { color:var(--blue); }
+.astat.green .astat-num { color:var(--green-dark); }
+.astat.orange .astat-num { color:#e07b3a; }
+.astat.purple .astat-num { color:#8b6ec8; }
+
+/* TABLE */
+.admin-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+.admin-table th { text-align:left; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim); padding:10px 12px; border-bottom:2px solid var(--border); }
+.admin-table td { padding:12px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+.admin-table tr:last-child td { border-bottom:none; }
+.admin-table tr:hover td { background:var(--surface2); }
+.admin-table .actions { display:flex; gap:6px; }
+.td-title { font-weight:600; }
+.td-sub { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.td-mono { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--blue); }
+
+/* LEAD CARD */
+.lead-card { display:flex; align-items:center; gap:16px; padding:14px 16px; background:var(--surface); border:1px solid var(--border); border-radius:10px; margin-bottom:10px; }
+.lead-card-av { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:#fff; flex-shrink:0; }
+.lead-card-info { flex:1; }
+.lead-card-name { font-weight:600; font-size:15px; margin-bottom:2px; }
+.lead-card-meta { font-size:12.5px; color:var(--text-muted); }
+.lead-card-stats { font-size:12px; font-family:'JetBrains Mono',monospace; color:var(--blue); }
+.lead-card-actions { display:flex; gap:6px; }
+
+/* ACTIVITY LOG */
+.act-row { display:flex; align-items:flex-start; gap:14px; padding:12px 0; border-bottom:1px solid var(--border); }
+.act-row:last-child { border-bottom:none; }
+.act-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.act-body { flex:1; }
+.act-title { font-size:13.5px; font-weight:500; margin-bottom:2px; }
+.act-meta  { font-size:12px; color:var(--text-muted); font-family:'JetBrains Mono',monospace; }
+
+/* SECTION HEADER */
+.admin-page-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.admin-page-title { font-family:'Playfair Display',serif; font-size:26px; font-weight:700; }
+.admin-page-sub { font-size:13px; color:var(--text-muted); margin-top:2px; }
+
+/* chart bar */
+.mini-bar-wrap { display:flex; flex-direction:column; gap:8px; }
+.mini-bar-row { display:flex; align-items:center; gap:10px; }
+.mini-bar-label { font-size:12.5px; color:var(--text-muted); width:120px; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mini-bar-track { flex:1; height:8px; background:var(--surface2); border-radius:4px; overflow:hidden; }
+.mini-bar-fill { height:100%; border-radius:4px; background:var(--blue); transition:width .4s ease; }
+.mini-bar-count { font-size:12px; font-family:'JetBrains Mono',monospace; color:var(--text-dim); width:24px; text-align:right; }
+
+@media(max-width:768px){
+  .admin-wrap{grid-template-columns:1fr}
+  .admin-nav{display:none}
+  .admin-main{padding:20px}
+}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12l2.5 2.5L16 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="logo-text">Worship Team</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="library.html" class="nav-link">Song Library</a>
+      <a href="lists.html" class="nav-link">Lists</a>
+    </div>
+    <div class="nav-actions" id="nav-actions">
+      <button class="btn-theme" onclick="toggleTheme()"><span class="theme-icon">☀</span></button>
+      <button class="btn-lang" onclick="toggleLang()"><span id="lang-label">ES</span></button>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html" class="mobile-link">Home</a>
+    <a href="library.html" class="mobile-link">Song Library</a>
+    <a href="lists.html" class="mobile-link">Lists</a>
+  </div>
+</nav>
+
+<div id="admin-gate" style="display:none;text-align:center;padding:100px 20px">
+  <div style="font-size:48px;margin-bottom:20px">🔒</div>
+  <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin-bottom:12px">Admin Access Required</h2>
+  <p style="font-size:15px;color:var(--text-muted);max-width:340px;margin:0 auto 28px;line-height:1.7">Sign in with an admin account to access this panel.</p>
+  <a href="login.html" class="btn btn-primary btn-lg">Sign In</a>
+</div>
+
+<div class="admin-wrap" id="admin-wrap" style="display:none">
+  <!-- SIDEBAR NAV -->
+  <div class="admin-nav">
+    <div class="admin-nav-title">Admin Panel</div>
+    <a class="admin-nav-item active" onclick="showSection('overview')" href="#">
+      <span class="icon">📊</span> Overview
+    </a>
+    <a class="admin-nav-item" onclick="showSection('songs')" href="#">
+      <span class="icon">🎵</span> All Songs
+    </a>
+    <a class="admin-nav-item" onclick="showSection('lists')" href="#">
+      <span class="icon">📋</span> All Lists
+    </a>
+    <a class="admin-nav-item" onclick="showSection('leads')" href="#">
+      <span class="icon">👥</span> Manage Leads
+    </a>
+    <a class="admin-nav-item" onclick="showSection('activity')" href="#">
+      <span class="icon">📅</span> Activity Log
+    </a>
+    <div class="admin-nav-title" style="margin-top:16px">Quick Links</div>
+    <a class="admin-nav-item" href="library.html"><span class="icon">↗</span> Song Library</a>
+    <a class="admin-nav-item" href="lists.html"><span class="icon">↗</span> Lists</a>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="admin-main">
+
+    <!-- ══ OVERVIEW ══ -->
+    <div class="admin-section active" id="sec-overview">
+      <div class="admin-page-header">
+        <div>
+          <div class="admin-page-title">Overview</div>
+          <div class="admin-page-sub">A snapshot of your worship team library.</div>
+        </div>
+        <span style="font-size:12px;color:var(--text-dim);font-family:'JetBrains Mono',monospace" id="ov-updated"></span>
+      </div>
+      <div class="admin-stats" id="ov-stats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;flex-wrap:wrap">
+        <div class="info-card">
+          <div class="info-card-title">Songs by Style</div>
+          <div class="mini-bar-wrap" id="ov-styles"></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">Most Active Leads</div>
+          <div class="mini-bar-wrap" id="ov-leads-chart"></div>
+        </div>
+        <div class="info-card" style="grid-column:1/-1">
+          <div class="info-card-title">Recent Performances</div>
+          <div id="ov-recent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SONGS ══ -->
+    <div class="admin-section" id="sec-songs">
+      <div class="admin-page-header">
+        <div>
+          <div class="admin-page-title">All Songs</div>
+          <div class="admin-page-sub" id="songs-sub"></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="songs-search" class="filter-select" placeholder="Search…" style="width:180px" oninput="renderSongsTable()"/>
+          <select class="filter-select" id="songs-style" onchange="renderSongsTable()"><option value="">All Styles</option></select>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="admin-table" id="songs-table">
+          <thead><tr>
+            <th>Title</th><th>Artist</th><th>Style</th><th>Key</th>
+            <th>Performances</th><th>Last Played</th><th>Leads</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="songs-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ LISTS ══ -->
+    <div class="admin-section" id="sec-lists">
+      <div class="admin-page-header">
+        <div>
+          <div class="admin-page-title">All Lists</div>
+          <div class="admin-page-sub" id="lists-sub"></div>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="admin-table" id="lists-table">
+          <thead><tr>
+            <th>Name</th><th>Date</th><th>Event Type</th><th>Styles</th>
+            <th>Songs</th><th>Leads</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="lists-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ LEADS ══ -->
+    <div class="admin-section" id="sec-leads">
+      <div class="admin-page-header">
+        <div>
+          <div class="admin-page-title">Manage Leads</div>
+          <div class="admin-page-sub">Add, edit, or remove worship team leads and singers.</div>
+        </div>
+        <button class="btn btn-primary" onclick="openAddLeadModal()">+ Add Lead</button>
+      </div>
+      <div id="leads-cards"></div>
+    </div>
+
+    <!-- ══ ACTIVITY ══ -->
+    <div class="admin-section" id="sec-activity">
+      <div class="admin-page-header">
+        <div>
+          <div class="admin-page-title">Activity Log</div>
+          <div class="admin-page-sub">All song performances, sorted by most recent.</div>
+        </div>
+        <select class="filter-select" id="act-lead-filter" onchange="renderActivity()">
+          <option value="">All Leads</option>
+        </select>
+      </div>
+      <div id="activity-log"></div>
+    </div>
+
+  </div><!-- /admin-main -->
+</div><!-- /admin-wrap -->
+
+<!-- ADD LEAD MODAL -->
+<div class="modal-overlay" id="add-lead-modal-admin" onclick="if(event.target===this)closeAddLeadModal()">
+  <div class="modal" style="width:460px">
+    <div class="modal-header">
+      <div class="modal-title">Add New Lead</div>
+      <button class="modal-close" onclick="closeAddLeadModal()">✕</button>
+    </div>
+    <div class="modal-sub">Add a singer or musician to the global leads roster.</div>
+    <div class="form-group"><label class="form-label">Full Name *</label>
+      <input class="form-input" id="al-name" type="text" placeholder="e.g. Carlos Rivera"/></div>
+    <div class="form-group"><label class="form-label">Role</label>
+      <select class="form-select" id="al-role">
+        <option>Lead</option><option>Support</option><option>Keys</option>
+        <option>Guitar</option><option>Drums</option><option>Bass</option><option>Backing Vocals</option>
+      </select></div>
+    <div class="form-group"><label class="form-label">Avatar Color</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px" id="al-color-swatches"></div>
+      <input type="hidden" id="al-color-val" value="lb-blue"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAddLeadModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitAdminLead()">Add Lead</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+/* ── SECTION NAV ── */
+function showSection(id) {
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-item').forEach(a=>a.classList.remove('active'));
+  document.getElementById(`sec-${id}`).classList.add('active');
+  event.currentTarget.classList.add('active');
+  // Lazy render on first visit
+  if (id==='overview')  renderOverview();
+  if (id==='songs')     renderSongsTable();
+  if (id==='lists')     renderListsTable();
+  if (id==='leads')     renderLeadCards();
+  if (id==='activity')  renderActivity();
+}
+
+/* ── OVERVIEW ── */
+function renderOverview() {
+  // Stats
+  const totalPerfs = SONGS.reduce((n,s)=>n+(s.performances||[]).length,0);
+  const uniqueLeads = new Set(SONGS.flatMap(s=>(s.performances||[]).map(p=>p.leadInitials))).size;
+  document.getElementById('ov-stats').innerHTML = `
+    <div class="astat blue"><div class="astat-num">${SONGS.length}</div><div class="astat-label">Songs</div></div>
+    <div class="astat green"><div class="astat-num">${LISTS.length}</div><div class="astat-label">Set Lists</div></div>
+    <div class="astat orange"><div class="astat-num">${totalPerfs}</div><div class="astat-label">Total Performances</div></div>
+    <div class="astat purple"><div class="astat-num">${ALL_LEADS.length}</div><div class="astat-label">Team Leads</div></div>`;
+
+  document.getElementById('ov-updated').textContent = `Updated: ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+
+  // Styles bar chart
+  const styleCounts = {};
+  SONGS.forEach(s=>{ styleCounts[s.style]=(styleCounts[s.style]||0)+1; });
+  const maxStyle = Math.max(...Object.values(styleCounts),1);
+  document.getElementById('ov-styles').innerHTML = Object.entries(styleCounts)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([style,cnt])=>`
+      <div class="mini-bar-row">
+        <span class="mini-bar-label">${style}</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${(cnt/maxStyle*100).toFixed(0)}%"></div></div>
+        <span class="mini-bar-count">${cnt}</span>
+      </div>`).join('');
+
+  // Leads bar chart (by performances)
+  const leadCounts = {};
+  SONGS.forEach(s=>(s.performances||[]).forEach(p=>{
+    if(p.leadInitials) leadCounts[p.leadInitials]=(leadCounts[p.leadInitials]||0)+1;
+  }));
+  const maxLead = Math.max(...Object.values(leadCounts),1);
+  document.getElementById('ov-leads-chart').innerHTML = Object.entries(leadCounts)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([init,cnt])=>{
+      const l=ALL_LEADS.find(x=>x.initials===init)||{name:init,color:'lb-blue'};
+      const bColor = {'lb-blue':'var(--blue)','lb-green':'var(--green)','lb-orange':'#e07b3a','lb-purple':'#8b6ec8'}[l.color]||'var(--blue)';
+      return `<div class="mini-bar-row">
+        <span class="mini-bar-label">${l.name}</span>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${(cnt/maxLead*100).toFixed(0)}%;background:${bColor}"></div></div>
+        <span class="mini-bar-count">${cnt}</span>
+      </div>`;
+    }).join('');
+
+  // Recent performances
+  const allPerfs = [];
+  SONGS.forEach(s=>(s.performances||[]).forEach(p=>{
+    allPerfs.push({...p, songTitle:s.title, songId:s.id});
+  }));
+  allPerfs.sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('ov-recent').innerHTML = allPerfs.slice(0,8).map(p=>{
+    const lead=ALL_LEADS.find(l=>l.initials===p.leadInitials);
+    const dotColors={'lb-blue':'var(--blue)','lb-green':'var(--green)','lb-orange':'#e07b3a','lb-purple':'#8b6ec8'};
+    const dc=lead?dotColors[lead.color]:'var(--text-dim)';
+    return `<div class="act-row">
+      <div class="act-dot" style="background:${dc}"></div>
+      <div class="act-body">
+        <div class="act-title"><a href="song.html?id=${p.songId}" style="color:var(--blue);text-decoration:none;font-weight:600">${p.songTitle}</a>
+          ${lead?` — <span style="color:var(--text-muted)">${lead.name}</span>`:''}
+          ${p.style?` <span class="tag tag-style" style="font-size:10px">${p.style}</span>`:''}
+        </div>
+        ${p.note?`<div class="act-meta">"${p.note}"</div>`:''}
+        <div class="act-meta">${formatDate(p.date)}</div>
+      </div>
+    </div>`;
+  }).join('')||'<div style="color:var(--text-dim);font-size:13px;padding:12px 0">No performances logged yet.</div>';
+}
+
+/* ── SONGS TABLE ── */
+function renderSongsTable() {
+  const q  = (document.getElementById('songs-search')?.value||'').toLowerCase();
+  const sf = document.getElementById('songs-style')?.value||'';
+
+  // Build style options once
+  const sel = document.getElementById('songs-style');
+  if (sel.options.length===1) {
+    [...new Set(SONGS.map(s=>s.style))].forEach(st=>sel.innerHTML+=`<option>${st}</option>`);
+  }
+
+  const songs = SONGS.filter(s=>{
+    if (sf && s.style!==sf) return false;
+    if (q && !`${s.title} ${s.artist} ${s.style}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById('songs-sub').textContent = `${songs.length} songs total`;
+  document.getElementById('songs-tbody').innerHTML = songs.map(s=>{
+    const lastP = (s.performances||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const leadBubbles = s.leads.slice(0,3).map(l=>
+      `<div class="lead-bbl ${l.color}" title="${l.name}" style="width:22px;height:22px;font-size:8px;border:none">${l.initials}</div>`
+    ).join('');
+    return `<tr>
+      <td><div class="td-title">${s.title}</div><div class="td-sub">${s.artist}</div></td>
+      <td>${s.artist}</td>
+      <td><span class="tag tag-style">${s.style}</span></td>
+      <td class="td-mono">${s.key}</td>
+      <td><span style="font-weight:600;color:var(--blue)">${(s.performances||[]).length}</span></td>
+      <td class="td-mono" style="font-size:11.5px">${lastP?formatDate(lastP.date):'—'}</td>
+      <td><div class="lead-bubbles">${leadBubbles}</div></td>
+      <td><div class="actions">
+        <a href="song.html?id=${s.id}" class="btn btn-ghost btn-sm">View</a>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── LISTS TABLE ── */
+function renderListsTable() {
+  document.getElementById('lists-sub').textContent = `${LISTS.length} lists total`;
+  document.getElementById('lists-tbody').innerHTML = LISTS.map(list=>{
+    const leadBubbles = (list.leads||[]).slice(0,3).map(init=>{
+      const l=ALL_LEADS.find(x=>x.initials===init);
+      return l?`<div class="lead-bbl ${l.color}" title="${l.name}" style="width:22px;height:22px;font-size:8px;border:none">${l.initials}</div>`:'';
+    }).join('');
+    const cardColor = list.color||'#159ad7';
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:4px;height:36px;border-radius:2px;background:${cardColor};flex-shrink:0"></div>
+          <div>
+            <div class="td-title">${list.name}</div>
+            <div class="td-sub">${(list.styles||[]).join(', ')||'—'}</div>
+          </div>
+        </div>
+      </td>
+      <td class="td-mono" style="font-size:11.5px">${formatDate(list.date)}</td>
+      <td><span class="event-badge badge-morning" style="font-size:10.5px">${eventLabel(list.eventType,list.eventTypeCustom)}</span></td>
+      <td>${(list.styles||[]).map(s=>`<span class="tag tag-style">${s}</span>`).join('')}</td>
+      <td><span style="font-weight:600;color:var(--blue)">${list.songs.length}</span></td>
+      <td><div class="lead-bubbles">${leadBubbles||'<span style="color:var(--text-dim);font-size:12px">—</span>'}</div></td>
+      <td><div class="actions">
+        <a href="list.html?id=${list.id}" class="btn btn-ghost btn-sm">View</a>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── LEAD CARDS ── */
+function renderLeadCards() {
+  const avatarBg = {'lb-blue':'var(--blue)','lb-green':'var(--green)','lb-orange':'#e07b3a','lb-purple':'#8b6ec8'};
+  document.getElementById('leads-cards').innerHTML = ALL_LEADS.map((l,i)=>{
+    const perfCount = SONGS.reduce((n,s)=>n+(s.performances||[]).filter(p=>p.leadInitials===l.initials).length,0);
+    const songCount = SONGS.filter(s=>s.leads.some(x=>x.initials===l.initials)).length;
+    const listCount = LISTS.filter(lst=>(lst.leads||[]).includes(l.initials)).length;
+    return `<div class="lead-card">
+      <div class="lead-card-av" style="background:${avatarBg[l.color]||'var(--blue)'}">${l.initials}</div>
+      <div class="lead-card-info">
+        <div class="lead-card-name">${l.name}</div>
+        <div class="lead-card-meta">${l.role}</div>
+      </div>
+      <div style="display:flex;gap:20px;align-items:center">
+        <div style="text-align:center">
+          <div style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;color:var(--blue)">${perfCount}</div>
+          <div style="font-size:10.5px;color:var(--text-dim)">Perfs</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;color:var(--green-dark)">${songCount}</div>
+          <div style="font-size:10.5px;color:var(--text-dim)">Songs</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;color:#e07b3a">${listCount}</div>
+          <div style="font-size:10.5px;color:var(--text-dim)">Lists</div>
+        </div>
+      </div>
+      <div class="lead-card-actions">
+        <button class="btn btn-danger btn-sm" onclick="removeLead(${i})">Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function removeLead(i) {
+  if (!confirm(`Remove ${ALL_LEADS[i].name} from the roster?`)) return;
+  ALL_LEADS.splice(i,1);
+  renderLeadCards();
+  showToast('Lead removed.','');
+}
+
+/* ── ADD LEAD ── */
+function openAddLeadModal() {
+  const swatches = document.getElementById('al-color-swatches');
+  const opts = [['lb-blue','var(--blue)','Blue'],['lb-green','var(--green)','Green'],['lb-orange','#e07b3a','Orange'],['lb-purple','#8b6ec8','Purple']];
+  swatches.innerHTML = opts.map(([val,bg,label])=>`
+    <div onclick="selectLeadColor('${val}')" id="alc-${val}"
+      style="display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all .15s;${val==='lb-blue'?'border-color:var(--blue);background:var(--blue-light)':''}">
+      <div style="width:20px;height:20px;border-radius:50%;background:${bg}"></div>
+      <span style="font-size:13px">${label}</span>
+    </div>`).join('');
+  document.getElementById('add-lead-modal-admin').classList.add('open');
+}
+function closeAddLeadModal() { document.getElementById('add-lead-modal-admin').classList.remove('open'); }
+function selectLeadColor(val) {
+  document.getElementById('al-color-val').value=val;
+  document.querySelectorAll('[id^=alc-]').forEach(el=>{
+    el.style.borderColor='transparent'; el.style.background='transparent';
+  });
+  const el=document.getElementById(`alc-${val}`);
+  el.style.borderColor='var(--blue)'; el.style.background='var(--blue-light)';
+}
+function submitAdminLead() {
+  const name=document.getElementById('al-name').value.trim();
+  if(!name){showToast('Name is required.','');return;}
+  const initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const role=document.getElementById('al-role').value;
+  const color=document.getElementById('al-color-val').value;
+  ALL_LEADS.push({initials,name,role,color});
+  closeAddLeadModal();
+  renderLeadCards();
+  document.getElementById('al-name').value='';
+  showToast(`${name} added to roster.`,'success');
+}
+
+/* ── ACTIVITY LOG ── */
+function renderActivity() {
+  const filter = document.getElementById('act-lead-filter').value;
+  // Build filter options once
+  const sel = document.getElementById('act-lead-filter');
+  if (sel.options.length===1) {
+    ALL_LEADS.forEach(l=>sel.innerHTML+=`<option value="${l.initials}">${l.name}</option>`);
+  }
+
+  const allPerfs = [];
+  SONGS.forEach(s=>(s.performances||[]).forEach(p=>{
+    if (filter && p.leadInitials!==filter) return;
+    allPerfs.push({...p, songTitle:s.title, songId:s.id});
+  }));
+  allPerfs.sort((a,b)=>b.date.localeCompare(a.date));
+
+  const dotColors={'lb-blue':'var(--blue)','lb-green':'var(--green)','lb-orange':'#e07b3a','lb-purple':'#8b6ec8'};
+
+  document.getElementById('activity-log').innerHTML = allPerfs.length ? allPerfs.map(p=>{
+    const lead=ALL_LEADS.find(l=>l.initials===p.leadInitials);
+    const dc=lead?dotColors[lead.color]:'var(--text-dim)';
+    const list=p.listId?getListById(p.listId):null;
+    return `<div class="act-row">
+      <div class="act-dot" style="background:${dc}"></div>
+      <div class="act-body">
+        <div class="act-title">
+          <a href="song.html?id=${p.songId}" style="color:inherit;text-decoration:none;font-weight:600">${p.songTitle}</a>
+          ${lead?` <span style="color:var(--text-muted);font-weight:400">by ${lead.name}</span>`:''}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0">
+          ${p.style?`<span class="tag tag-style">${p.style}</span>`:''}
+          ${list?`<span class="tag tag-blue">${list.name}</span>`:''}
+        </div>
+        ${p.note?`<div class="act-meta">"${p.note}"</div>`:''}
+        <div class="act-meta">${formatDate(p.date)}</div>
+      </div>
+    </div>`;
+  }).join('')
+  : '<div class="empty-state"><div class="empty-icon">📅</div><h3>No activity yet</h3><p>Log performances on each song page.</p></div>';
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', ()=>{
+  if (!isLoggedIn() || !isAdmin()) {
+    document.getElementById('admin-gate').style.display='block';
+    document.getElementById('admin-wrap').style.display='none';
+  } else {
+    document.getElementById('admin-gate').style.display='none';
+    document.getElementById('admin-wrap').style.display='grid';
+    renderOverview();
+  }
+});
+</script>
+</body>
+</html>

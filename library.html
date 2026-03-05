@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Song Library — Worship Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+/* ACTIVE FILTER CHIPS */
+.active-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;min-height:0}
+.af-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:600;background:var(--blue-light);color:var(--blue);border:1px solid var(--blue-mid)}
+.af-chip-x{cursor:pointer;opacity:.6;font-size:11px}
+.af-chip-x:hover{opacity:1}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12l2.5 2.5L16 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="logo-text">Worship Team</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="library.html" class="nav-link active">Song Library</a>
+      <a href="lists.html" class="nav-link">Lists</a>
+    </div>
+    <div class="nav-actions" id="nav-actions">
+      <button class="btn-theme" onclick="toggleTheme()"><span class="theme-icon">☀</span></button>
+      <button class="btn-lang" onclick="toggleLang()"><span id="lang-label">ES</span></button>
+      <a href="login.html" class="btn btn-outline">Sign In</a>
+      <a href="login.html" class="btn btn-primary">Join Team</a>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html" class="mobile-link">Home</a>
+    <a href="library.html" class="mobile-link active">Song Library</a>
+    <a href="lists.html" class="mobile-link">Lists</a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="library-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section-label">Browse</div>
+      <div class="sidebar-item active" onclick="sideFilter(this,'all')">🎵 All Songs <span class="sidebar-count" id="sc-all">—</span></div>
+      <div class="sidebar-item" onclick="sideFilter(this,'recent')">🕐 Recent (30d) <span class="sidebar-count" id="sc-recent">—</span></div>
+
+      <div class="sidebar-section-label">Style</div>
+      <div id="sidebar-styles"></div>
+
+      <div class="sidebar-section-label">Singer / Lead</div>
+      <div id="sidebar-leads"></div>
+
+      <div class="sidebar-section-label">Lists</div>
+      <div id="sidebar-lists"></div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="library-main">
+      <div class="library-header">
+        <h1 class="library-title">Song Library</h1>
+        <button id="add-song-btn" class="btn btn-primary" onclick="openAddSong()" style="display:none">+ Add Song</button>
+      </div>
+
+      <div id="locked-msg" class="locked-banner">
+        🔒 &nbsp;<span><strong>Members only:</strong> <a href="login.html">Sign in</a> to add songs, edit chord sheets, or log performances.</span>
+      </div>
+
+      <!-- TOOLBAR -->
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon-abs">🔍</span>
+          <input type="text" id="search-q" placeholder="Search title, artist, style, notes…" oninput="applyFilters()"/>
+        </div>
+        <select class="filter-select" id="f-style" onchange="applyFilters()">
+          <option value="">All Styles</option>
+        </select>
+        <select class="filter-select" id="f-lead" onchange="applyFilters()">
+          <option value="">Any Lead</option>
+        </select>
+        <select class="filter-select" id="f-key" onchange="applyFilters()">
+          <option value="">Any Key</option>
+          <option>A</option><option>B</option><option>C</option><option>D</option>
+          <option>E</option><option>F</option><option>G</option>
+        </select>
+        <select class="filter-select" id="f-date" onchange="applyFilters()">
+          <option value="">Any Date</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="365">Last year</option>
+        </select>
+      </div>
+
+      <!-- Active filter chips -->
+      <div class="active-filters" id="active-filters"></div>
+
+      <div id="song-grid" class="song-grid"></div>
+      <div id="empty-state" class="empty-state" style="display:none">
+        <div class="empty-icon">🎵</div>
+        <h3>No songs found</h3>
+        <p>Try adjusting your search or filters.</p>
+        <button class="btn btn-outline btn-sm" onclick="clearAll()" style="margin-top:12px">Clear all filters</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SONG MODAL -->
+<div class="modal-overlay" id="add-song-modal" onclick="if(event.target===this)closeAddSong()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Song</div>
+      <button class="modal-close" onclick="closeAddSong()">✕</button>
+    </div>
+    <div class="modal-sub">This song will be added to the shared library.</div>
+    <div class="form-grid">
+      <div class="form-group full"><label class="form-label">Song Title *</label>
+        <input class="form-input" id="ns-title" type="text" placeholder="e.g. Amazing Grace"/></div>
+      <div class="form-group"><label class="form-label">Artist *</label>
+        <input class="form-input" id="ns-artist" type="text" placeholder="e.g. Chris Tomlin"/></div>
+      <div class="form-group"><label class="form-label">Style</label>
+        <select class="form-select" id="ns-style"></select>
+        <input class="form-input" id="ns-style-custom" type="text" placeholder="Enter style…" style="display:none;margin-top:6px"/>
+      </div>
+      <div class="form-group"><label class="form-label">Key</label>
+        <select class="form-select" id="ns-key">
+          <option>A</option><option>B</option><option>C</option><option>D</option>
+          <option>E</option><option>F</option><option>G</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">BPM</label>
+        <input class="form-input" id="ns-bpm" type="number" placeholder="e.g. 72" min="40" max="240"/></div>
+      <div class="form-group full"><label class="form-label">Card Color</label>
+        <div id="ns-color-widget"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAddSong()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitSong()">Add Song</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let sidebarFilter = 'all';
+let getNsColor;
+
+/* ── BUILD SIDEBAR ── */
+function buildSidebar() {
+  // Styles
+  const styles = [...new Set(SONGS.map(s=>s.style))];
+  document.getElementById('sidebar-styles').innerHTML = styles.map(st=>
+    `<div class="sidebar-item" onclick="sideFilter(this,'style-${st}')">
+      <span class="sidebar-dot" style="background:var(--blue)"></span>
+      ${st} <span class="sidebar-count">${SONGS.filter(s=>s.style===st).length}</span>
+    </div>`).join('');
+
+  // Leads (unique across all performances)
+  document.getElementById('sidebar-leads').innerHTML = ALL_LEADS.map(l=>
+    `<div class="sidebar-item" onclick="sideFilter(this,'lead-${l.initials}')">
+      <div class="lead-bbl ${l.color}" style="width:20px;height:20px;font-size:8px;border:none;flex-shrink:0">${l.initials}</div>
+      ${l.name}
+    </div>`).join('');
+
+  // Lists
+  document.getElementById('sidebar-lists').innerHTML = LISTS.map(lst=>{
+    const c=LIST_COLORS[(lst.id-1)%LIST_COLORS.length];
+    return `<div class="sidebar-item" onclick="sideFilter(this,'list-${lst.id}')">
+      <span class="sidebar-dot" style="background:${c.dot}"></span> ${lst.name}
+    </div>`;}).join('');
+
+  // Toolbar selects
+  const stylesSel = document.getElementById('f-style');
+  STYLE_OPTIONS.filter(o=>o!=='Other (specify)').forEach(o=>{
+    stylesSel.innerHTML += `<option value="${o}">${o}</option>`;
+  });
+  const leadsSel = document.getElementById('f-lead');
+  ALL_LEADS.forEach(l=>{
+    leadsSel.innerHTML += `<option value="${l.initials}">${l.name}</option>`;
+  });
+
+  // Counts
+  document.getElementById('sc-all').textContent = SONGS.length;
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
+  document.getElementById('sc-recent').textContent = SONGS.filter(s=>{
+    const lp = s.performances?.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+    return lp && new Date(lp.date)>=cutoff;
+  }).length;
+}
+
+function sideFilter(el, filter) {
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  sidebarFilter = filter;
+  applyFilters();
+}
+
+/* ── MAIN FILTER ── */
+function applyFilters() {
+  const q     = document.getElementById('search-q').value.toLowerCase();
+  const styleF = document.getElementById('f-style').value;
+  const leadF  = document.getElementById('f-lead').value;
+  const keyF   = document.getElementById('f-key').value;
+  const dateF  = parseInt(document.getElementById('f-date').value||'0');
+  const cutoff = dateF ? new Date(Date.now() - dateF*86400000) : null;
+
+  const songs = SONGS.filter(s => {
+    // Sidebar filter
+    if (sidebarFilter.startsWith('style-') && s.style !== sidebarFilter.replace('style-','')) return false;
+    if (sidebarFilter.startsWith('list-')) {
+      if (!s.lists.includes(parseInt(sidebarFilter.replace('list-','')))) return false;
+    }
+    if (sidebarFilter.startsWith('lead-')) {
+      const init = sidebarFilter.replace('lead-','');
+      // Check song leads OR any performance led by this person
+      const inLeads = s.leads.some(l=>l.initials===init);
+      const inPerfs = (s.performances||[]).some(p=>p.leadInitials===init);
+      if (!inLeads && !inPerfs) return false;
+    }
+    if (sidebarFilter==='recent') {
+      const lp = s.performances?.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+      const rc = new Date(); rc.setDate(rc.getDate()-30);
+      if (!lp || new Date(lp.date)<rc) return false;
+    }
+    // Toolbar filters
+    if (styleF && s.style!==styleF) return false;
+    if (keyF && s.key!==keyF) return false;
+    if (leadF) {
+      const inLeads = s.leads.some(l=>l.initials===leadF);
+      const inPerfs = (s.performances||[]).some(p=>p.leadInitials===leadF);
+      if (!inLeads && !inPerfs) return false;
+    }
+    if (cutoff) {
+      const lp = s.performances?.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+      if (!lp || new Date(lp.date)<cutoff) return false;
+    }
+    // Text search: title, artist, style, performance notes
+    if (q) {
+      const perfNotes = (s.performances||[]).map(p=>(p.note||'').toLowerCase()).join(' ');
+      const perfLeads = (s.performances||[]).map(p=>{
+        const l=ALL_LEADS.find(x=>x.initials===p.leadInitials);
+        return l?l.name.toLowerCase():'';
+      }).join(' ');
+      const haystack = `${s.title} ${s.artist} ${s.style} ${s.key} ${perfNotes} ${perfLeads}`.toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const grid  = document.getElementById('song-grid');
+  const empty = document.getElementById('empty-state');
+  grid.innerHTML  = songs.map(renderSongCard).join('');
+  empty.style.display = songs.length===0?'block':'none';
+  renderActiveFilters(q,styleF,leadF,keyF,dateF);
+}
+
+function renderActiveFilters(q,styleF,leadF,keyF,dateF) {
+  const chips = [];
+  if (q)      chips.push({label:`"${q}"`, clear:()=>{ document.getElementById('search-q').value=''; applyFilters(); }});
+  if (styleF) chips.push({label:styleF,  clear:()=>{ document.getElementById('f-style').value=''; applyFilters(); }});
+  if (leadF)  { const l=ALL_LEADS.find(x=>x.initials===leadF); chips.push({label:l?l.name:leadF, clear:()=>{ document.getElementById('f-lead').value=''; applyFilters(); }}); }
+  if (keyF)   chips.push({label:`Key ${keyF}`, clear:()=>{ document.getElementById('f-key').value=''; applyFilters(); }});
+  if (dateF)  chips.push({label:`Last ${dateF}d`, clear:()=>{ document.getElementById('f-date').value=''; applyFilters(); }});
+  const af = document.getElementById('active-filters');
+  af.innerHTML = chips.map((c,i)=>`
+    <span class="af-chip">${c.label}<span class="af-chip-x" onclick="clearChip(${i})">✕</span></span>`).join('');
+  af._chips = chips;
+}
+
+function clearChip(i) { document.getElementById('active-filters')._chips?.[i]?.clear(); }
+
+function clearAll() {
+  document.getElementById('search-q').value='';
+  document.getElementById('f-style').value='';
+  document.getElementById('f-lead').value='';
+  document.getElementById('f-key').value='';
+  document.getElementById('f-date').value='';
+  sidebarFilter='all';
+  document.querySelectorAll('.sidebar-item').forEach((el,i)=>el.classList.toggle('active',i===0));
+  applyFilters();
+}
+
+/* ── ADD SONG ── */
+function openAddSong() {
+  document.getElementById('add-song-modal').classList.add('open');
+  buildStyleSelect('ns-style','ns-style-custom','Rock');
+  getNsColor = buildColorWidget('ns-color-widget','#159ad7');
+}
+function closeAddSong() { document.getElementById('add-song-modal').classList.remove('open'); }
+function submitSong() {
+  const title  = document.getElementById('ns-title').value.trim();
+  const artist = document.getElementById('ns-artist').value.trim();
+  if (!title||!artist) { showToast('Title and artist are required.',''); return; }
+  const styleVal = document.getElementById('ns-style').value;
+  const style = styleVal==='Other (specify)'?(document.getElementById('ns-style-custom').value||'Other'):styleVal;
+  const newSong = {
+    id: SONGS.length+1, title, artist, style,
+    key: document.getElementById('ns-key').value,
+    bpm: parseInt(document.getElementById('ns-bpm').value)||null,
+    color: getNsColor(), stripe:'sc-blue', lists:[], leads:[], performances:[], chords:[]
+  };
+  SONGS.push(newSong);
+  closeAddSong();
+  applyFilters();
+  showToast(`"${title}" added to the library!`,'success');
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', ()=>{
+  buildSidebar();
+  applyFilters();
+  if (isLoggedIn()) {
+    document.getElementById('locked-msg').style.display='none';
+    document.getElementById('add-song-btn').style.display='inline-flex';
+  }
+});
+</script>
+</body>
+</html>

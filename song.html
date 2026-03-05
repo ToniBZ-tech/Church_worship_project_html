@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Song — Worship Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+/* ── TABS ── */
+.s-tabs{display:flex;gap:2px;background:var(--surface2);border-radius:10px;padding:4px;width:fit-content;margin-bottom:24px}
+.s-tab{padding:8px 20px;border-radius:7px;font-size:13.5px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-muted);font-family:'Plus Jakarta Sans',sans-serif;transition:all .18s}
+.s-tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* ── INFO READ ── */
+.irow{display:grid;grid-template-columns:148px 1fr;gap:14px;padding:13px 0;border-bottom:1px solid var(--border);align-items:start}
+.irow:last-child{border-bottom:none}
+.ikey{font-size:12.5px;font-weight:600;color:var(--text-muted);padding-top:2px}
+.ival{font-size:14px;color:var(--text);font-weight:500;line-height:1.5}
+.ival.mono{font-family:'JetBrains Mono',monospace;color:var(--blue)}
+.ival.dim{color:var(--text-dim);font-style:italic;font-weight:400}
+
+/* ── INFO EDIT ── */
+.erow{display:grid;grid-template-columns:148px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);align-items:center}
+.erow:last-child{border-bottom:none}
+.erow.top{align-items:start}
+.ekey{font-size:12.5px;font-weight:600;color:var(--text-muted)}
+.ei{padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;font-size:13.5px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;outline:none;transition:border-color .15s;width:100%}
+.ei:focus{border-color:var(--blue)}
+.es{padding:8px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;font-size:13.5px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;outline:none;cursor:pointer;width:100%}
+.es:focus{border-color:var(--blue)}
+.custom-input{width:100%;margin-top:6px;padding:7px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;outline:none}
+.custom-input:focus{border-color:var(--blue)}
+
+/* ── INLINE CHORD SHEET ── */
+.chord-sheet{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px 32px;line-height:1}
+.cs-section{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green-dark);margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.cs-section:first-child{margin-top:0}
+.cs-note{font-size:12px;color:var(--text-dim);font-style:italic;font-family:'JetBrains Mono',monospace;margin:4px 0 10px}
+.chord-line{display:flex;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;gap:0}
+.ctoken{display:inline-flex;flex-direction:column;align-items:flex-start;margin-right:0}
+.ct-chord{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;color:var(--blue);letter-spacing:.04em;min-width:14px;height:20px;line-height:20px;white-space:pre}
+.ct-lyric{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text);line-height:22px;white-space:pre}
+
+.ct-chord.editable{background:var(--blue-light);border:1px dashed var(--blue-mid);border-radius:3px;outline:none;cursor:text;padding:0 3px;min-width:20px;white-space:pre}
+.ct-chord.editable:focus{background:rgba(21,154,215,.1);border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,154,215,.1)}
+.ct-lyric.locked{background:var(--surface2);border-radius:3px;opacity:.55;cursor:not-allowed;padding:0 2px}
+
+/* chord-only / lyrics-only modes */
+.chord-sheet.chords-only .ct-lyric{display:none}
+.chord-sheet.lyrics-only .ct-chord{visibility:hidden}
+
+/* ── CHORD EDIT HINT & SAVE BAR ── */
+.chord-hint{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);padding:10px 14px;background:var(--blue-light);border:1px solid var(--blue-mid);border-radius:8px;margin-bottom:14px}
+.chord-hint strong{color:var(--blue)}
+.chord-save-bar{display:none;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border:1.5px solid var(--blue-mid);border-radius:10px;margin-top:16px}
+.chord-save-bar.on{display:flex}
+
+/* ── PERFORMANCE HISTORY ── */
+.perf-row{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:10px;transition:all .15s}
+.perf-row:hover{border-color:var(--border2)}
+.perf-date{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--blue);font-weight:600;margin-bottom:6px}
+.perf-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.perf-note{font-size:13px;color:var(--text-muted);font-style:italic;line-height:1.6}
+.perf-actions{display:flex;gap:6px;margin-top:10px}
+
+/* ── LEADS multi-select ── */
+.leads-wrap{position:relative}
+.leads-box{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;min-height:40px;transition:border-color .15s}
+.leads-box:hover,.leads-box.open{border-color:var(--blue)}
+.ltag{display:inline-flex;align-items:center;gap:4px;background:var(--blue-light);border:1px solid var(--blue-mid);border-radius:6px;padding:2px 8px 2px 4px;font-size:11.5px;font-weight:600;color:var(--blue)}
+.ltag-av{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:#fff}
+.ltag-x{cursor:pointer;opacity:.55;font-size:11px;margin-left:2px}
+.ltag-x:hover{opacity:1}
+.leads-ph{font-size:13px;color:var(--text-dim)}
+.leads-dd{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:80;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;display:none;max-height:240px;overflow-y:auto}
+.leads-dd.open{display:block}
+.lopt{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;cursor:pointer;transition:background .12s;font-size:13.5px}
+.lopt:hover{background:var(--surface2)}
+.lopt.sel{background:var(--blue-light)}
+.lopt-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.lopt-name{font-weight:500;flex:1}
+.lopt-sub{font-size:11px;color:var(--text-dim)}
+.lopt-chk{color:var(--blue);opacity:0;font-size:14px}
+.lopt.sel .lopt-chk{opacity:1}
+.dd-admin{border-top:1px solid var(--border);margin-top:4px;padding-top:4px}
+.dd-add-btn{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--blue);font-weight:600}
+.dd-add-btn:hover{background:var(--blue-light)}
+
+/* ── COLOR PICKER ── */
+.cp-wrap{position:relative}
+.cp-trigger{display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:border-color .15s;width:100%}
+.cp-trigger:hover{border-color:var(--blue-mid)}
+.cp-swatch{width:20px;height:20px;border-radius:5px;flex-shrink:0;border:1px solid rgba(0,0,0,.1)}
+.cp-label{font-size:12.5px;font-family:'JetBrains Mono',monospace;color:var(--text-muted)}
+.cp-dd{position:absolute;top:calc(100% + 6px);left:0;z-index:80;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:16px;width:268px;display:none}
+.cp-dd.open{display:block}
+.cp-title{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px}
+.cp-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.cp-preset{width:28px;height:28px;border-radius:7px;cursor:pointer;border:2.5px solid transparent;transition:all .15s;flex-shrink:0}
+.cp-preset:hover{transform:scale(1.15)}
+.cp-preset.sel{border-color:var(--text);outline:2px solid var(--surface);outline-offset:1px}
+.cp-custom{display:flex;gap:8px;align-items:center}
+.cp-hex{flex:1;padding:7px 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;font-size:12.5px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none}
+.cp-hex:focus{border-color:var(--blue)}
+.cp-native{position:relative;width:32px;height:32px;border-radius:7px;overflow:hidden;border:1.5px solid var(--border);flex-shrink:0}
+.cp-native input[type=color]{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);border:none;cursor:pointer;padding:0}
+
+/* ── DANGER ZONE ── */
+.danger-zone{margin-top:28px;padding:16px 18px;border:1.5px solid #fecaca;border-radius:10px;background:#fef2f2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+[data-theme="dark"] .danger-zone{background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.25)}
+.danger-zone-text h4{font-size:14px;font-weight:600;color:#dc2626;margin-bottom:2px}
+[data-theme="dark"] .danger-zone-text h4{color:#f87171}
+.danger-zone-text p{font-size:12.5px;color:var(--text-muted)}
+
+/* ── SONG HEADER ── */
+.shdr{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.shdr-bar{width:6px;min-height:70px;border-radius:3px;flex-shrink:0;margin-top:4px}
+.shdr-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;line-height:1.15;margin-bottom:3px}
+.shdr-artist{font-size:14px;color:var(--text-muted);margin-bottom:10px}
+.shdr-tags{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── MINI MODAL ── */
+.mini-overlay{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .2s}
+.mini-overlay.open{opacity:1;pointer-events:all}
+.mini-box{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:28px 32px;width:420px;max-width:100%}
+.mini-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:4px}
+.mini-sub{font-size:13px;color:var(--text-muted);margin-bottom:20px}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <div class="logo-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3C7 3 3 7 3 12s4 9 9 9 9-4 9-9-4-9-9-9z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12l2.5 2.5L16 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="logo-text">Worship Team</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="library.html" class="nav-link active">Song Library</a>
+      <a href="lists.html" class="nav-link">Lists</a>
+    </div>
+    <div class="nav-actions" id="nav-actions">
+      <button class="btn-theme" onclick="toggleTheme()"><span class="theme-icon">☀</span></button>
+      <button class="btn-lang" onclick="toggleLang()"><span id="lang-label">ES</span></button>
+      <a href="login.html" class="btn btn-outline">Sign In</a>
+      <a href="login.html" class="btn btn-primary">Join Team</a>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html" class="mobile-link">Home</a>
+    <a href="library.html" class="mobile-link active">Song Library</a>
+    <a href="lists.html" class="mobile-link">Lists</a>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div style="display:grid;grid-template-columns:1fr 290px;min-height:calc(100vh - 64px)">
+
+    <div style="padding:32px 40px;border-right:1px solid var(--border);overflow-y:auto">
+      <button class="back-btn" onclick="history.back()">← Back to Library</button>
+
+      <div id="not-found" style="display:none" class="empty-state">
+        <div class="empty-icon">🎵</div><h3>Song not found</h3>
+        <p><a href="library.html" style="color:var(--blue)">Browse library →</a></p>
+      </div>
+
+      <div id="song-wrap" style="display:none">
+        <div class="shdr">
+          <div class="shdr-bar" id="shdr-bar"></div>
+          <div style="flex:1">
+            <div class="shdr-title" id="shdr-title"></div>
+            <div class="shdr-artist" id="shdr-artist"></div>
+            <div class="shdr-tags" id="shdr-tags"></div>
+          </div>
+        </div>
+
+        <div class="s-tabs">
+          <button class="s-tab active" id="tab-info"    onclick="switchTab('info')">Song Info</button>
+          <button class="s-tab"        id="tab-chords"  onclick="switchTab('chords')">Chord Sheet</button>
+          <button class="s-tab"        id="tab-history" onclick="switchTab('history')">History</button>
+        </div>
+
+        <div id="pane-info">
+          <div id="view-panel"></div>
+          <div id="edit-panel" style="display:none">
+            <div class="erow"><span class="ekey">Title</span><input class="ei" id="ef-title" type="text"/></div>
+            <div class="erow"><span class="ekey">Artist</span><input class="ei" id="ef-artist" type="text"/></div>
+            <div class="erow"><span class="ekey">Style</span>
+              <div>
+                <select class="es" id="ef-style"></select>
+                <input class="custom-input" id="ef-style-custom" type="text" placeholder="Enter style…" style="display:none"/>
+              </div>
+            </div>
+            <div class="erow"><span class="ekey">Key</span>
+              <select class="es" id="ef-key">
+                <option>A</option><option>A#/Bb</option><option>B</option><option>C</option>
+                <option>C#/Db</option><option>D</option><option>D#/Eb</option>
+                <option>E</option><option>F</option><option>F#/Gb</option><option>G</option><option>G#/Ab</option>
+              </select>
+            </div>
+            <div class="erow"><span class="ekey">BPM</span><input class="ei" id="ef-bpm" type="number" min="40" max="240"/></div>
+            <div class="erow top"><span class="ekey" style="padding-top:10px">Singers / Leads</span>
+              <div id="ef-leads-widget"></div>
+            </div>
+            <div class="erow"><span class="ekey">Card Color</span><div id="ef-color-widget"></div></div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:20px">
+              <button class="btn btn-ghost btn-sm" onclick="cancelEdit()">Cancel</button>
+              <button class="btn btn-primary btn-sm" onclick="saveInfo()">Save Changes</button>
+            </div>
+
+            <div class="danger-zone">
+              <div class="danger-zone-text">
+                <h4>Delete Song</h4>
+                <p>Permanently removes this song and all its history.</p>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="deleteSong()">Delete Song</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pane-chords" style="display:none">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+            <button class="chord-view-btn active" id="cv-both"   onclick="setCV('both')">Chords + Lyrics</button>
+            <button class="chord-view-btn"        id="cv-lyrics" onclick="setCV('lyrics')">Lyrics Only</button>
+            <div class="chord-tool-sep"></div>
+            <button class="chord-action-btn" onclick="window.print()">🖨 Print</button>
+            <button class="chord-action-btn" id="btn-edit-chords" style="display:none;color:var(--blue);border-color:var(--blue-mid)" onclick="toggleChordEdit()">✎ Edit Chords</button>
+            <div class="transpose-wrap" style="margin-left:auto">
+              <span style="font-size:11px;color:var(--text-dim)">Transpose</span>
+              <button class="transpose-btn" onclick="doTranspose(-1)">−</button>
+              <span class="key-display" id="key-disp">—</span>
+              <button class="transpose-btn" onclick="doTranspose(1)">+</button>
+            </div>
+          </div>
+          <div class="chord-hint" id="chord-hint" style="display:none">
+            ✎ <span>Click any <strong>blue chord</strong> to edit it. Lyric text is locked.</span>
+          </div>
+          <div class="chord-sheet" id="chord-sheet"></div>
+          <div class="chord-save-bar" id="chord-save-bar">
+            <span style="font-size:13px;color:var(--text-muted)"><strong style="color:var(--blue)">Chord edit mode</strong> — click a chord token to change it</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost btn-sm" onclick="cancelChordEdit()">Discard</button>
+              <button class="btn btn-primary btn-sm" onclick="saveChords()">Save Chords</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pane-history" style="display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px">Performance History</div>
+              <div style="font-size:13px;color:var(--text-muted)">Every time this song was played — who led, what style, what notes.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-add-perf" style="display:none" onclick="openAddPerf()">+ Log Performance</button>
+          </div>
+          <div id="perf-list"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="padding:24px 20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:var(--surface)" id="song-sidebar"></div>
+  </div>
+</div>
+
+<div class="mini-overlay" id="add-perf-modal" onclick="if(event.target===this)closeAddPerf()">
+  <div class="mini-box" style="width:500px">
+    <div class="mini-title">Log Performance</div>
+    <div class="mini-sub">Record a time this song was played.</div>
+    <div class="form-group"><label class="form-label">Date *</label>
+      <input class="form-input" id="ap-date" type="date"/></div>
+    <div class="form-group"><label class="form-label">Led by</label>
+      <div id="ap-leads-widget"></div></div>
+    <div class="form-group"><label class="form-label">Style Played</label>
+      <select class="form-select" id="ap-style"></select>
+      <input class="form-input" id="ap-style-custom" type="text" placeholder="Enter style…" style="display:none;margin-top:6px"/>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label>
+      <textarea class="form-textarea" id="ap-note" placeholder="e.g. Transposed to C, crowd loved it…" rows="3"></textarea></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-ghost btn-sm" onclick="closeAddPerf()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="submitPerf()">Save Performance</button>
+    </div>
+  </div>
+</div>
+
+<div class="mini-overlay" id="add-lead-overlay"></div>
+
+<script src="app.js"></script>
+<script>
+/* ── STATE ── */
+const KEYS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+let S = null, xSteps = 0, editMode = false, chordEditMode = false, cv = 'both';
+let getEditLeads, getEditColor, getAPLeads;
+
+/* ── TABS ── */
+function switchTab(t) {
+  ['info','chords','history'].forEach(p => {
+    document.getElementById(`pane-${p}`).style.display = p===t?'block':'none';
+    document.getElementById(`tab-${p}`).classList.toggle('active', p===t);
+  });
+  if (t==='history') renderHistory();
+}
+
+/* ── HEADER ── */
+function renderHeader() {
+  document.getElementById('shdr-bar').style.background = S.color||'#159ad7';
+  document.getElementById('shdr-title').textContent = S.title;
+  document.getElementById('shdr-artist').textContent = S.artist;
+  const listTags = S.lists.map(lid=>{
+    const l=getListById(lid); if(!l) return '';
+    const c=LIST_COLORS[(lid-1)%LIST_COLORS.length];
+    return `<span class="tag ${c.tag}">${l.name}</span>`;
+  }).join('');
+  document.getElementById('shdr-tags').innerHTML = `<span class="tag tag-style">${S.style}</span>${listTags}`;
+}
+
+/* ── INFO: READ ── */
+function renderView() {
+  const leads = S.leads.map(l=>`
+    <span class="tag tag-blue" style="display:inline-flex;align-items:center;gap:4px">
+      <span class="lead-bbl ${l.color}" style="width:16px;height:16px;font-size:7px;border:none">${l.initials}</span>
+      ${l.name} <span style="opacity:.5;font-size:10px">(${l.role})</span>
+    </span>`).join('');
+  document.getElementById('view-panel').innerHTML = `
+    <div class="irow"><span class="ikey">Artist</span><span class="ival">${S.artist}</span></div>
+    <div class="irow"><span class="ikey">Style</span><span class="ival">${S.style}</span></div>
+    <div class="irow"><span class="ikey">Key</span><span class="ival mono">${S.key} Major</span></div>
+    <div class="irow"><span class="ikey">BPM</span><span class="ival mono">${S.bpm||'—'}</span></div>
+    <div class="irow"><span class="ikey">Times Played</span><span class="ival">${(S.performances||[]).length}</span></div>
+    <div class="irow"><span class="ikey">Last Played</span><span class="ival">${
+      S.performances?.length ? formatDate(S.performances.slice().sort((a,b)=>b.date.localeCompare(a.date))[0].date) : '—'
+    }</span></div>
+    <div class="irow" style="align-items:flex-start">
+      <span class="ikey" style="padding-top:4px">Leads</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${leads||'<span class="ival dim">None assigned</span>'}</div>
+    </div>
+    <div class="irow">
+      <span class="ikey">Card Color</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:22px;height:22px;border-radius:5px;background:${S.color||'#159ad7'};border:1px solid rgba(0,0,0,.1)"></div>
+        <span class="ival mono" style="font-size:12px">${S.color||'#159ad7'}</span>
+      </div>
+    </div>
+    ${isLoggedIn() ? `
+    <div style="display:flex;justify-content:flex-end;padding-top:16px">
+      <button class="btn btn-outline btn-sm" onclick="enableEdit()">✎ Edit Song Info</button>
+    </div>` : ''}`;
+}
+
+/* ── INFO: EDIT ── */
+function enableEdit() {
+  editMode = true;
+  document.getElementById('view-panel').style.display = 'none';
+  document.getElementById('edit-panel').style.display = 'block';
+  document.getElementById('ef-title').value = S.title;
+  document.getElementById('ef-artist').value = S.artist;
+  document.getElementById('ef-key').value = S.key;
+  document.getElementById('ef-bpm').value = S.bpm||'';
+  buildStyleSelect('ef-style','ef-style-custom', S.style);
+  getEditLeads = buildLeadsWidget('ef-leads-widget', S.leads.map(l=>l.initials), isAdmin());
+  getEditColor  = buildColorWidget('ef-color-widget', S.color||'#159ad7', hex => {
+    document.getElementById('shdr-bar').style.background = hex;
+  });
+}
+function cancelEdit() {
+  editMode = false;
+  document.getElementById('view-panel').style.display = 'block';
+  document.getElementById('edit-panel').style.display = 'none';
+  document.getElementById('shdr-bar').style.background = S.color||'#159ad7';
+}
+function saveInfo() {
+  S.title  = document.getElementById('ef-title').value.trim()||S.title;
+  S.artist = document.getElementById('ef-artist').value.trim()||S.artist;
+  const styleVal = document.getElementById('ef-style').value;
+  S.style  = styleVal==='Other (specify)' ? (document.getElementById('ef-style-custom').value||S.style) : styleVal;
+  S.key    = document.getElementById('ef-key').value;
+  S.bpm    = parseInt(document.getElementById('ef-bpm').value)||S.bpm;
+  S.color  = getEditColor();
+  const newLeadInits = getEditLeads();
+  S.leads  = newLeadInits.map(init=>ALL_LEADS.find(l=>l.initials===init)).filter(Boolean);
+  renderHeader(); renderView(); renderSidebar();
+  cancelEdit();
+  showToast('Song updated!','success');
+}
+function deleteSong() {
+  if (!confirm('Permanently delete this song and all its history?')) return;
+  showToast('Song deleted.','');
+  setTimeout(()=>window.location.href='library.html',900);
+}
+
+/* ── CHORD SHEET ── */
+function xp(chordStr) {
+  if (!chordStr || xSteps===0) return chordStr||'';
+  return chordStr.replace(/[A-G](#|b)?/g, m=>{
+    const i=KEYS.indexOf(m); return i<0?m:KEYS[(i+xSteps+120)%12];
+  });
+}
+function doTranspose(d) {
+  xSteps+=d;
+  document.getElementById('key-disp').textContent = KEYS[(KEYS.indexOf(S.key)+xSteps+120)%12];
+  renderSheet();
+}
+function setCV(mode) {
+  cv=mode;
+  const sheet=document.getElementById('chord-sheet');
+  sheet.className='chord-sheet';
+  // HIGHLIGHT: Removed 'chords-only' condition
+  if(mode==='lyrics') sheet.classList.add('lyrics-only');
+  // HIGHLIGHT: Updated UI selector to match removed button
+  ['cv-both','cv-lyrics'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.classList.remove('active');
+  });
+  const activeBtn = document.getElementById({both:'cv-both',lyrics:'cv-lyrics'}[mode]);
+  if(activeBtn) activeBtn.classList.add('active');
+}
+
+function renderSheet() {
+  if (!S?.chords) return;
+  let html='';
+  S.chords.forEach((sec,si)=>{
+    html+=`<div class="cs-section">${sec.section}</div>`;
+    sec.lines.forEach((line,li)=>{
+      if (line.note) { html+=`<div class="cs-note">${line.note}</div>`; return; }
+      html+='<div class="chord-line">';
+      (line.tokens||[]).forEach((tok,ti)=>{
+        const ch = xp(tok.chord);
+        const chordClass = chordEditMode ? 'ct-chord editable' : 'ct-chord';
+        const lyricClass = chordEditMode ? 'ct-lyric locked' : 'ct-lyric';
+        const editAttrs  = chordEditMode ? `contenteditable="true" data-si="${si}" data-li="${li}" data-ti="${ti}" spellcheck="false"` : '';
+        html+=`<span class="ctoken">
+          <span class="${chordClass}" ${editAttrs}>${ch||'\u200b'}</span>
+          <span class="${lyricClass}">${tok.lyric||''}</span>
+        </span>`;
+      });
+      html+='</div>';
+    });
+  });
+  document.getElementById('chord-sheet').innerHTML = html;
+}
+
+function toggleChordEdit() {
+  chordEditMode=!chordEditMode;
+  const btn=document.getElementById('btn-edit-chords');
+  document.getElementById('chord-hint').style.display = chordEditMode?'flex':'none';
+  document.getElementById('chord-save-bar').classList.toggle('on',chordEditMode);
+  btn.textContent = chordEditMode?'✕ Cancel':'✎ Edit Chords';
+  btn.style.color = chordEditMode?'#e05577':'var(--blue)';
+  renderSheet();
+}
+function cancelChordEdit() {
+  chordEditMode=false;
+  document.getElementById('btn-edit-chords').textContent='✎ Edit Chords';
+  document.getElementById('btn-edit-chords').style.color='var(--blue)';
+  document.getElementById('chord-hint').style.display='none';
+  document.getElementById('chord-save-bar').classList.remove('on');
+  renderSheet();
+}
+function saveChords() {
+  document.querySelectorAll('.ct-chord.editable').forEach(el=>{
+    const si=+el.dataset.si,li=+el.dataset.li,ti=+el.dataset.ti;
+    if (S.chords[si]?.lines[li]?.tokens?.[ti])
+      S.chords[si].lines[li].tokens[ti].chord = el.textContent.replace(/\u200b/g,'');
+  });
+  xSteps=0;
+  document.getElementById('key-disp').textContent=S.key;
+  cancelChordEdit();
+  showToast('Chords saved!','success');
+}
+
+/* ── HISTORY ── */
+function renderHistory() {
+  const perfs = (S.performances||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const container = document.getElementById('perf-list');
+  if (!perfs.length) {
+    container.innerHTML=`<div class="empty-state"><div class="empty-icon">📅</div><h3>No performances yet</h3><p>Log the first time this song is played.</p></div>`;
+    return;
+  }
+  container.innerHTML = perfs.map(p=>{
+    const lead = ALL_LEADS.find(l=>l.initials===p.leadInitials);
+    const list = p.listId ? getListById(p.listId) : null;
+    return `
+      <div class="perf-row">
+        <div class="perf-date">${formatDate(p.date)}</div>
+        <div class="perf-meta">
+          ${lead?`<span class="tag tag-blue" style="display:inline-flex;align-items:center;gap:5px">
+            <span class="lead-bbl ${lead.color}" style="width:16px;height:16px;font-size:7px;border:none">${lead.initials}</span>
+            ${lead.name}</span>`:''}
+          ${p.style?`<span class="tag tag-style">${p.style}</span>`:''}
+          ${list?`<span class="tag tag-green">${list.name}</span>`:''}
+        </div>
+        ${p.note?`<div class="perf-note">"${p.note}"</div>`:''}
+        ${isLoggedIn()?`<div class="perf-actions">
+          <button class="btn btn-ghost btn-sm" onclick="deletePerf('${p.id}')">Remove</button>
+        </div>`:''}
+      </div>`;
+  }).join('');
+}
+
+function openAddPerf() {
+  document.getElementById('add-perf-modal').classList.add('open');
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('ap-date').value = today;
+  buildStyleSelect('ap-style','ap-style-custom','Rock');
+  getAPLeads = buildLeadsWidget('ap-leads-widget', [], isAdmin());
+}
+function closeAddPerf() { document.getElementById('add-perf-modal').classList.remove('open'); }
+function submitPerf() {
+  const date = document.getElementById('ap-date').value;
+  if (!date) { showToast('Choose a date.',''); return; }
+  const styleVal = document.getElementById('ap-style').value;
+  const style = styleVal==='Other (specify)' ? document.getElementById('ap-style-custom').value : styleVal;
+  const note  = document.getElementById('ap-note').value.trim();
+  const leads = getAPLeads ? getAPLeads() : [];
+  const id = 'p'+S.id+'-'+Date.now();
+  if (!S.performances) S.performances=[];
+  S.performances.push({ id, date, leadInitials: leads[0]||null, style, note, listId:null });
+  closeAddPerf();
+  renderHistory();
+  showToast('Performance logged!','success');
+}
+function deletePerf(pid) {
+  if (!confirm('Remove this performance record?')) return;
+  S.performances = (S.performances||[]).filter(p=>p.id!==pid);
+  renderHistory();
+  showToast('Record removed.','');
+}
+
+/* ── SIDEBAR ── */
+function renderSidebar() {
+  const leadRows = S.leads.map(l=>`
+    <div class="lead-row">
+      <div class="lead-mini ${l.color}">${l.initials}</div>
+      <span class="lead-name">${l.name}</span>
+      <span class="lead-role">${l.role}</span>
+    </div>`).join('');
+
+  const listRefs = S.lists.map(lid=>{
+    const lst=getListById(lid); if(!lst) return '';
+    const c=LIST_COLORS[(lid-1)%LIST_COLORS.length];
+    return `<div class="list-ref" onclick="location.href='list.html?id=${lid}'">
+      <div class="list-ref-dot" style="background:${c.dot}"></div>
+      ${lst.name} — ${formatDate(lst.date)}</div>`;
+  }).join('');
+
+  document.getElementById('song-sidebar').innerHTML = `
+    <div class="info-card">
+      <div class="info-card-title">Song Details</div>
+      <div class="info-row"><span class="info-key-label">Artist</span><span class="info-val">${S.artist}</span></div>
+      <div class="info-row"><span class="info-key-label">Style</span><span class="info-val">${S.style}</span></div>
+      <div class="info-row"><span class="info-key-label">Key</span><span class="info-val blue">${S.key}</span></div>
+      <div class="info-row"><span class="info-key-label">BPM</span><span class="info-val green">${S.bpm||'—'}</span></div>
+      <div class="info-row"><span class="info-key-label">Performances</span><span class="info-val">${(S.performances||[]).length}</span></div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">Leads</div>
+      ${leadRows||'<div style="font-size:13px;color:var(--text-dim)">None assigned</div>'}
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">In Lists</div>
+      ${listRefs||'<div style="font-size:13px;color:var(--text-dim)">Not in any list</div>'}
+    </div>`;
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', ()=>{
+  const params = new URLSearchParams(location.search);
+  S = getSongById(parseInt(params.get('id')));
+  if (!S) { document.getElementById('not-found').style.display='block'; return; }
+  document.title = `${S.title} — Worship Team`;
+
+  // Auto-transpose if arriving from a list with ?key=X
+  const targetKey = params.get('key');
+  const listId    = params.get('listId');
+  if (targetKey && KEYS.includes(targetKey) && targetKey !== S.key) {
+    xSteps = (KEYS.indexOf(targetKey) - KEYS.indexOf(S.key) + 120) % 12;
+  }
+  document.getElementById('key-disp').textContent = KEYS[(KEYS.indexOf(S.key)+xSteps+120)%12];
+
+  // Show "viewing from list" context banner if listId provided
+  if (listId) {
+    const list = getListById(parseInt(listId));
+    if (list) {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--blue-light);border:1px solid var(--blue-mid);border-radius:8px;margin-bottom:16px;font-size:13px;color:var(--blue)';
+      banner.innerHTML = `<span>📋</span><span>Viewing from <strong>${list.name}</strong>${targetKey?' — transposed to key <strong>'+targetKey+'</strong>':''}</span><a href="list.html?id=${listId}" style="margin-left:auto;font-size:12px;color:var(--blue);font-weight:600">← Back to list</a>`;
+      document.getElementById('song-wrap').prepend(banner);
+    }
+  }
+
+  renderHeader(); renderView(); renderSheet(); renderSidebar();
+  document.getElementById('song-wrap').style.display='block';
+  if (isLoggedIn()) {
+    document.getElementById('btn-edit-chords').style.display='inline-flex';
+    document.getElementById('btn-add-perf').style.display='inline-flex';
+  }
+});
+</script>
+</body>
+</html>
